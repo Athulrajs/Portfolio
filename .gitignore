@@ -1,1 +1,10 @@
 ﻿.vscode/
+.env
+*.local
+__pycache__/
+*.pyc
+Backend/venv/
+Backend/Portfolio/db.sqlite3
+Backend/Portfolio/staticfiles/
+Frontend/node_modules/
+Frontend/dist/
