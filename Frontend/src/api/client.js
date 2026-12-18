@@ -9,7 +9,7 @@ export function hasBackendApi() {
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
   headers: { "Content-Type": "application/json" },
-  timeout: 10000,
+  timeout: 45000,
 });
 
 export default api;

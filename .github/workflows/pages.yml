@@ -41,7 +41,7 @@ jobs:
 
       - name: Build for GitHub Pages
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://portfolio-backend-ec8x.onrender.com/api' }}
         run: |
           npm run build -- --base=/${{ github.event.repository.name }}/
           cp dist/index.html dist/404.html
