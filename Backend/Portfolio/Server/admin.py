@@ -1,17 +1,5 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
-from .models import ContactMessage, Project, User
-
-
-@admin.register(User)
-class CustomUserAdmin(UserAdmin):
-    fieldsets = UserAdmin.fieldsets + (
-        ("Extra info", {"fields": ("gender",)}),
-    )
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        (None, {"fields": ("email", "gender")}),
-    )
-    list_display = ("username", "email", "gender", "is_staff")
+from .models import ContactMessage, Project
 
 
 @admin.register(Project)

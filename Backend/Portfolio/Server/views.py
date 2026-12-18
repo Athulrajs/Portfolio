@@ -3,26 +3,19 @@ from django.core.mail import send_mail
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from .models import Project
-from .serializers import (
-    ContactMessageSerializer,
-    ProjectSerializer,
-    RegisterSerializer,
-)
-
-
-class RegisterView(generics.CreateAPIView):
-    serializer_class = RegisterSerializer
-    permission_classes = [AllowAny]
+from .serializers import ContactMessageSerializer, ProjectSerializer
 
 
 class ProjectListView(generics.ListAPIView):
     queryset = Project.objects.only("id", "title", "desc")
     serializer_class = ProjectSerializer
+    authentication_classes = []
     permission_classes = [AllowAny]
 
 
 class ContactView(generics.CreateAPIView):
     serializer_class = ContactMessageSerializer
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def perform_create(self, serializer):

@@ -9,8 +9,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt gunicorn
 
 COPY Portfolio/ .
-RUN mkdir -p /app/data
+RUN mkdir -p /app/data && python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn Portfolio.wsgi:application --bind 0.0.0.0:8000 --workers 2"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn Portfolio.wsgi:application --bind 0.0.0.0:8000 --workers 2 --worker-class gthread --threads 4"]

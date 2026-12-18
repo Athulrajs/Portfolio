@@ -1,7 +1,8 @@
+from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APITestCase
-from .models import ContactMessage, Project, User
+from rest_framework.test import APIClient, APITestCase
+from .models import ContactMessage
 
 
 class ServerApiTests(APITestCase):
@@ -22,6 +23,19 @@ class ServerApiTests(APITestCase):
         self.assertEqual(ContactMessage.objects.count(), 1)
         self.assertEqual(ContactMessage.objects.first().name, "Athul")
 
+    def test_contact_succeeds_even_with_active_admin_session(self):
+        User.objects.create_superuser("admin", "admin@example.com", "AdminPass123!")
+        csrf_client = APIClient(enforce_csrf_checks=True)
+        csrf_client.force_login(User.objects.get(username="admin"))
+        payload = {
+            "name": "Athul",
+            "email": "athul@example.com",
+            "message": "Submitted while logged into Django admin.",
+        }
+        response = csrf_client.post(reverse("contact"), payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(ContactMessage.objects.count(), 1)
+
     def test_contact_rejects_blank_message(self):
         payload = {
             "name": "Athul",
@@ -32,15 +46,6 @@ class ServerApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(ContactMessage.objects.count(), 0)
 
-    def test_register_creates_user_with_hashed_password(self):
-        payload = {
-            "username": "newuser",
-            "email": "newuser@example.com",
-            "gender": "M",
-            "password": "StrongPassword123!",
-        }
-        response = self.client.post(reverse("register"), payload, format="json")
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        user = User.objects.get(username="newuser")
-        self.assertTrue(user.check_password("StrongPassword123!"))
-        self.assertNotIn("password", response.data)
+    def test_admin_login_page_loads(self):
+        response = self.client.get(reverse("admin:login"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

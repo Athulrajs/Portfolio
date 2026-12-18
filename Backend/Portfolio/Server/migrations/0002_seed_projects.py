@@ -36,7 +36,7 @@ def unseed_projects(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("Server", "0002_contactmessage_project_alter_user_gender"),
+        ("Server", "0001_initial"),
     ]
 
     operations = [
