@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../api/client";
+import api, { hasBackendApi } from "../api/client";
 
 const DEFAULT_PROJECTS = [
   {
@@ -23,6 +23,8 @@ export default function Projects() {
   const [projects, setProjects] = useState(DEFAULT_PROJECTS);
 
   useEffect(() => {
+    if (!hasBackendApi()) return;
+
     const controller = new AbortController();
 
     api

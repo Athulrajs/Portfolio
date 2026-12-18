@@ -1,7 +1,14 @@
 import { useState } from "react";
-import api from "../api/client";
+import api, { hasBackendApi } from "../api/client";
 
 const INITIAL_FORM = { name: "", email: "", message: "" };
+const CONTACT_EMAIL = "athulrajsofficial@gmail.com";
+
+function buildMailtoUrl({ name, email, message }) {
+  const subject = encodeURIComponent(`Portfolio message from ${name}`);
+  const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+}
 
 function getErrorMessage(error) {
   const data = error?.response?.data;
@@ -24,15 +31,29 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      message: form.message.trim(),
+    };
+
+    if (!hasBackendApi()) {
+      const mailtoUrl = buildMailtoUrl(payload);
+      window.location.href = mailtoUrl;
+      setForm(INITIAL_FORM);
+      setStatus({
+        type: "success",
+        text: "Opening your email app to send this message — or email directly at ",
+        mailtoUrl,
+      });
+      return;
+    }
+
     setSubmitting(true);
     setStatus(null);
 
     try {
-      await api.post("/contact/", {
-        name: form.name.trim(),
-        email: form.email.trim(),
-        message: form.message.trim(),
-      });
+      await api.post("/contact/", payload);
       setForm(INITIAL_FORM);
       setStatus({ type: "success", text: "Message sent! Thanks for reaching out." });
     } catch (error) {
@@ -61,6 +82,11 @@ export default function Contact() {
             }`}
           >
             {status.text}
+            {status.mailtoUrl && (
+              <a href={status.mailtoUrl} className="underline">
+                {CONTACT_EMAIL}
+              </a>
+            )}
           </p>
         )}
         <button
